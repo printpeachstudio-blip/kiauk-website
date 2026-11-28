@@ -1,8 +1,19 @@
 // Pure helpers for create-checkout. No Deno or Node specific APIs, so they can be tested in Node.
 
-export const GIFT_AID_WORDING_VERSION = "v1";
-export const GIFT_AID_WORDING =
-  "I want to Gift Aid my donation and any donations I make in the future or have made in the past 4 years to Kindness In Action UK. I am a UK taxpayer and understand that if I pay less Income Tax and/or Capital Gains Tax in the current tax year than the amount of Gift Aid claimed on all my donations it is my responsibility to pay any difference.";
+export const GIFT_AID_WORDING_VERSION = "v2";
+
+// Whole pounds show as "£40", otherwise "£12.50". The donate page uses the same format.
+export function formatPounds(pence: number): string {
+  const pounds = pence / 100;
+  return "£" + (Number.isInteger(pounds) ? pounds.toLocaleString("en-GB") : pounds.toFixed(2));
+}
+
+// Trustee-approved wording (28 Nov 2026). The amount is part of the declaration the donor sees,
+// so the stored text is built from the amount they chose. Monthly gifts read "of £10 a month".
+export function giftAidWording(amountPence: number, frequency: "one_off" | "monthly"): string {
+  const amount = formatPounds(amountPence) + (frequency === "monthly" ? " a month" : "");
+  return `I want to Gift Aid my donation of ${amount} and any donations I make in the future or have made in the past 4 years to Kindness In Action UK. I am a UK taxpayer and understand that if I pay less Income Tax and/or Capital Gains Tax than the amount of Gift Aid claimed on all my donations in that tax year it is my responsibility to pay any difference.`;
+}
 
 export const MIN_PENCE = 100; // £1
 export const MAX_PENCE = 1_000_000; // £10,000

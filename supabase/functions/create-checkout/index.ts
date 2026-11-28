@@ -1,6 +1,6 @@
 import { createClient } from "npm:@supabase/supabase-js@2";
 import {
-  GIFT_AID_WORDING,
+  giftAidWording,
   GIFT_AID_WORDING_VERSION,
   buildCheckoutParams,
   corsHeaders,
@@ -97,7 +97,7 @@ Deno.serve(async (req: Request) => {
       .insert({
         donor_id: donor.id,
         declared_at: now,
-        wording: `[${GIFT_AID_WORDING_VERSION}] ${GIFT_AID_WORDING}`,
+        wording: `[${GIFT_AID_WORDING_VERSION}] ${giftAidWording(p.amount_pence, p.frequency)}`,
         covers_past_four_years: true,
         covers_future: true,
         source: "website",

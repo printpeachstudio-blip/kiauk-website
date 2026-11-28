@@ -74,9 +74,23 @@
     $("other-wrap").hidden = !state.other;
   }
 
+  // Trustee-approved Gift Aid wording (28 Nov 2026). Must match giftAidWording() in the create-checkout function.
+  var GIFT_AID_TAIL = " and any donations I make in the future or have made in the past 4 years to Kindness In Action UK. I am a UK taxpayer and understand that if I pay less Income Tax and/or Capital Gains Tax than the amount of Gift Aid claimed on all my donations in that tax year it is my responsibility to pay any difference.";
+
+  function updateWording(pence) {
+    var el = $("giftaid-wording");
+    if (!el) return;
+    var valid = pence !== null && pence >= MIN_PENCE && pence <= MAX_PENCE;
+    var amount = valid ? " of " + gbp(pence) + (state.frequency === "monthly" ? " a month" : "") : "";
+    el.textContent = "I want to Gift Aid my donation" + amount + GIFT_AID_TAIL;
+  }
+
   function updateSummary() {
     var pence = currentPence();
     var el = $("summary");
+    updateWording(pence);
+    var note = $("monthly-note");
+    if (note) note.hidden = state.frequency !== "monthly";
     if (pence === null || pence < MIN_PENCE || pence > MAX_PENCE) {
       el.textContent = state.other ? "Enter an amount between £1 and £10,000." : "";
       return;

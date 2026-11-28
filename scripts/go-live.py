@@ -1,19 +1,16 @@
 #!/usr/bin/env python3
 """Switch the donation pages on.
 
-Run from the site folder AFTER the trustees have approved the privacy policy and donation terms,
-and AFTER the live Stripe keys are set in Supabase:
+Run from the site folder when the donate page and policies are ready to go public (the trustees approved
+them on 28 November 2026, and the live Stripe keys are set in Supabase):
 
-    python3 scripts/go-live.py "1 December 2026"
+    python3 scripts/go-live.py
 
-It removes the DRAFT banners and noindex tags, dates the policies, links Donate from the home page,
+It removes the noindex tags from the donate page and policy pages, links Donate from the home page,
 adds the Winter Bag Appeal section, and adds the new pages to the sitemap. Nothing else changes.
 """
 import pathlib, re, sys
 
-if len(sys.argv) != 2:
-    sys.exit('Usage: python3 scripts/go-live.py "<approval date, e.g. 1 December 2026>"')
-date = sys.argv[1]
 root = pathlib.Path(__file__).resolve().parent.parent
 
 def read(n): return (root / n).read_text()
@@ -24,17 +21,19 @@ def swap(s, old, new, label):
         sys.exit(f"Could not apply '{label}': expected exactly one match, found {s.count(old)}. Has go-live already been run?")
     return s.replace(old, new)
 
-# 1. Policy pages and donate page: public and dated
-for name in ("donate.html", "privacy.html", "terms.html"):
+PUBLIC = ("donate.html", "privacy.html", "terms.html", "complaints.html",
+          "people-we-support-privacy.html", "whistleblowing.html", "policies.html")
+
+# 1. Donate page and policy pages: visible to search engines
+for name in PUBLIC:
     s = read(name)
+    if '<meta name="robots" content="noindex">' not in s:
+        sys.exit(f"{name} is already public. Has go-live already been run?")
     s = s.replace('<meta name="robots" content="noindex">\n', "")
-    s = re.sub(r'\s*<div class="draft-banner">.*?</div></div>', "", s, flags=re.S)
-    s = s.replace("[date of approval]", date)
-    s = re.sub(r"\s*<!-- TRUSTEES:.*?-->", "", s, flags=re.S)
     write(name, s)
 
 # 1b. Header button on every other page: Contact us becomes Donate
-for name in ("donate.html", "privacy.html", "terms.html", "thanks.html", "404.html"):
+for name in PUBLIC[:] + ("thanks.html", "404.html"):
     t = read(name)
     t = swap(t, '<a class="btn btn--accent" href="/#contact">Contact us</a>', '<a class="btn btn--accent" href="/donate.html">Donate</a>', "header button on " + name)
     write(name, t)
@@ -49,7 +48,7 @@ appeal = '''  <section class="sec sec--purple dark" id="appeal" aria-labelledby=
       <div>
         <h2 id="appeal-title">Winter Bag Appeal 2026</h2>
         <p>When the cold sets in, we want every person who comes to our outreach to leave with a bag of winter essentials: outerwear and waterproofs, thermal layers and toiletries, 19 items in all.</p>
-        <p>We have 600 bags to fill. Bags go out in person from mid-December, at our own outreach and through partner outreach programmes in London and Liverpool.</p>
+        <p>We have 600 bags to fill. Bags go out in person from December onwards, at our own outreach and through partner outreach programmes in London and Liverpool.</p>
         <p style="margin-top:22px"><a class="btn btn--accent" href="/donate.html">Sponsor a bag</a></p>
       </div>
       <div>
@@ -68,11 +67,12 @@ s = swap(s, '  <section class="sec" id="involved"', appeal + '  <section class="
 s = swap(s, "<h2>On this page</h2>", "<h2>More</h2>", "footer heading")
 s = swap(s, "</body>", '<script src="bags.js" defer></script>\n</body>', "bag counter script")
 s = swap(s, '          <li><a href="#involved">Get involved</a></li>\n        </ul>',
-         '          <li><a href="#involved">Get involved</a></li>\n          <li><a href="/donate.html">Donate</a></li>\n          <li><a href="/privacy.html">Privacy policy</a></li>\n          <li><a href="/terms.html">Donation terms</a></li>\n        </ul>', "footer links")
+         '          <li><a href="#involved">Get involved</a></li>\n          <li><a href="/donate.html">Donate</a></li>\n          <li><a href="/privacy.html">Privacy policy</a></li>\n          <li><a href="/terms.html">Donation terms</a></li>\n          <li><a href="/policies.html">Our policies</a></li>\n        </ul>', "footer links")
 write("index.html", s)
 
 # 3. Sitemap
 m = read("sitemap.xml")
-m = swap(m, "</urlset>", "  <url>\n    <loc>https://kiauk.org/donate.html</loc>\n  </url>\n  <url>\n    <loc>https://kiauk.org/privacy.html</loc>\n  </url>\n  <url>\n    <loc>https://kiauk.org/terms.html</loc>\n  </url>\n</urlset>", "sitemap")
+urls = "".join(f"  <url>\n    <loc>https://kiauk.org/{n}</loc>\n  </url>\n" for n in PUBLIC)
+m = swap(m, "</urlset>", urls + "</urlset>", "sitemap")
 write("sitemap.xml", m)
 print("Done. Check the pages locally, then commit and push.")

@@ -206,6 +206,10 @@ strong{color:var(--ink)}
 
 /* Donate */
 .donate-grid{display:grid;grid-template-columns:1.25fr .75fr;gap:56px;align-items:start;padding-top:32px;padding-bottom:88px}
+.other-ways{margin-top:28px;border:1px solid var(--rule);border-radius:3px;padding:24px 32px;background:var(--white)}
+.other-ways h2{font-size:22px;margin-bottom:12px}
+.other-ways p{margin-bottom:12px}
+.other-ways p:last-child{margin-bottom:0}
 .form-card{border:1px solid var(--rule);border-radius:3px;padding:32px;background:var(--white)}
 .form-card fieldset{border:0;margin:0 0 28px;padding:0;min-width:0}
 .form-card legend{font-weight:800;font-size:17px;color:var(--ink);padding:0;margin-bottom:12px}
@@ -271,6 +275,7 @@ strong{color:var(--ink)}
 }
 @media (max-width:600px){
   .form-card{padding:22px 18px}
+  .other-ways{padding:20px 18px}
   .row2{grid-template-columns:1fr;gap:0}
   .chip label{min-width:84px;font-size:17px}
   .chips--wide .chip label{min-width:0}

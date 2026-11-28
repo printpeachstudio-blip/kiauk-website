@@ -38,7 +38,7 @@
 <main id="main">
   <div class="wrap page-head">
     <h1>Give to Kindness In Action UK</h1>
-    <p class="lede">Every week our volunteers serve hot food, clothing and practical help to 95 to 100 people in Central London. Your gift keeps that going.</p>
+    <p class="lede">Every week our volunteers serve hot food, and practical help to 95 to 100 people in Central London as well as clothing during the winter months. Your gift keeps that going.</p>
   </div>
 
   <div class="wrap donate-grid">
@@ -52,7 +52,7 @@
           <legend>How often?</legend>
           <div class="chips chips--wide" id="freq-chips">
             <div class="chip"><input type="radio" name="frequency" id="freq-one_off" value="one_off" checked><label for="freq-one_off">One-off</label></div>
-            <div class="chip"><input type="radio" name="frequency" id="freq-monthly" value="monthly"><label for="freq-monthly">Monthly</label></div>
+            <div class="chip"><input type="radio" name="frequency" id="freq-monthly" value="monthly"><label for="freq-monthly">Monthly (cancel anytime)</label></div>
           </div>
         </fieldset>
 
@@ -67,6 +67,8 @@
             </div>
           </div>
           <div class="field" style="margin:8px 0 0"><div class="err" id="amount-err" role="alert"></div></div>
+          <p class="hint" style="font-size:14px;margin-top:12px">One-off gifts made towards our Winter Bag Appeal, support our Winter Bags. Monthly gifts support all our work.</p>
+          <p class="hint" id="monthly-note" style="font-size:14px;margin-top:8px" hidden>Monthly gifts can be cancelled at any time, using the link in your receipt email or by emailing <a href="mailto:contact@kiauk.org">contact@kiauk.org</a>.</p>
         </fieldset>
 
         <fieldset>
@@ -115,7 +117,7 @@
             <input type="checkbox" id="gift_aid" name="gift_aid">
             <label for="gift_aid">Yes, I would like to Gift Aid my donation</label>
           </div>
-          <p id="giftaid-wording">I want to Gift Aid my donation and any donations I make in the future or have made in the past 4 years to Kindness In Action UK. I am a UK taxpayer and understand that if I pay less Income Tax and/or Capital Gains Tax in the current tax year than the amount of Gift Aid claimed on all my donations it is my responsibility to pay any difference.</p>
+          <p id="giftaid-wording">I want to Gift Aid my donation of £40 and any donations I make in the future or have made in the past 4 years to Kindness In Action UK. I am a UK taxpayer and understand that if I pay less Income Tax and/or Capital Gains Tax than the amount of Gift Aid claimed on all my donations in that tax year it is my responsibility to pay any difference.</p>
           <p class="fine">Council Tax and VAT do not qualify. Please tell us if you want to cancel this declaration, change your name or home address, or no longer pay enough tax. Email <a href="mailto:contact@kiauk.org">contact@kiauk.org</a>.</p>
           <div class="giftaid-address" id="giftaid-address" hidden style="margin-top:16px">
             <div class="row2">
@@ -147,6 +149,7 @@
           <input type="checkbox" id="marketing_consent" name="marketing_consent">
           <label for="marketing_consent">Email me occasional updates about the charity’s work. You can unsubscribe at any time.</label>
         </div>
+        <p class="fine">We use your details to take your gift, send a receipt and, if you choose, claim Gift Aid. You must be 18 or over to give online.</p>
 
         <div class="hp" aria-hidden="true">
           <label for="website">Leave this field empty</label>
@@ -157,6 +160,12 @@
         <button class="btn btn--accent submit" type="submit" id="submit">Continue to secure payment</button>
         <p class="secure">You will pay on Stripe’s secure page by card, Apple Pay or Google Pay. We never see your card details. By continuing you agree to our <a href="/terms.html">donation terms</a>. See our <a href="/privacy.html">privacy policy</a> for how we use your details.</p>
       </form>
+
+      <div class="other-ways">
+        <h2>Other ways to give</h2>
+        <p><strong>Bank transfer:</strong> Account Name: Kindness In Action UK. Account No: 67564550. Sort Code: 08-92-99. Please use your name as the reference and email us at <a href="mailto:contact@kiauk.org">contact@kiauk.org</a> so we can thank you.</p>
+        <p><strong>Cheque:</strong> payable to “Kindness In Action UK”, posted to Unit 5A, Honeypot Business Centre, Parr Road, Stanmore HA7 1NL. Include your name and email address and tell us if you would like to add Gift Aid.</p>
+      </div>
     </div>
 
     <aside>
@@ -169,10 +178,11 @@
           <p class="bag-text"></p>
         </div>
         <p>Each bag holds 19 winter essentials, including outerwear and waterproofs, thermal layers and toiletries. We want to fill 600 bags this winter.</p>
-        <p>Bags are handed out in person from mid-December, at our own outreach and through partner outreach programmes in London and Liverpool.</p>
+        <p>Gifts to the appeal are spent on winter bags. If we raise more than this winter’s bags need, the extra goes to next winter’s appeal or our other work with people who are homeless. Contents may vary a little. See our <a href="/terms.html" style="color:var(--cyan)">donation terms</a>.</p>
+        <p>Bags are handed out in person from December onwards, at our own outreach and through partner outreach programmes in London and Liverpool.</p>
         <p class="aside-note">Local businesses can sponsor 10, 25 or 50 bags as Friend, Supporter or Champion, or any number from one. Questions? Email <a href="mailto:contact@kiauk.org" style="color:var(--cyan)">contact@kiauk.org</a>.</p>
       </div>
-      <p class="aside-note" style="margin-top:20px">Kindness In Action UK is a registered charity, number 1219528.</p>
+      <p class="aside-note" style="margin-top:20px">Kindness In Action UK is a charitable incorporated organisation (CIO), registered in England and Wales, charity number 1219528.</p>
     </aside>
   </div>
 </main>
@@ -199,10 +209,11 @@
           <li><a href="/donate.html">Donate</a></li>
           <li><a href="/privacy.html">Privacy policy</a></li>
           <li><a href="/terms.html">Donation terms</a></li>
+          <li><a href="/policies.html">Our policies</a></li>
         </ul>
       </div>
     </div>
-    <p class="legal" style="margin:0">Kindness In Action UK is a registered charity, number 1219528.</p>
+    <p class="legal" style="margin:0">Kindness In Action UK is a charitable incorporated organisation (CIO), registered in England and Wales, charity number 1219528.</p>
   </div>
 </footer>
 

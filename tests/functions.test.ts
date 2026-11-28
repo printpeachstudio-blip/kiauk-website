@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { validatePayload, buildCheckoutParams, normalisePostcode, GIFT_AID_WORDING, corsHeaders } from "../supabase/functions/create-checkout/lib.ts";
+import { validatePayload, buildCheckoutParams, normalisePostcode, giftAidWording, corsHeaders } from "../supabase/functions/create-checkout/lib.ts";
 import { verifyStripeSignature, hmacSha256Hex, handleEvent } from "../supabase/functions/stripe-webhook/lib.ts";
 import type { Db, Donation, Find } from "../supabase/functions/stripe-webhook/lib.ts";
 import { bagsFromPence, buildCountResponse } from "../supabase/functions/bag-count/lib.ts";
@@ -86,8 +86,15 @@ test("cors only for allowed origin", () => {
 });
 test("gift aid wording on page matches server wording", () => {
   const html = readFileSync(new URL("../donate.html", import.meta.url), "utf8");
-  assert.ok(html.includes(GIFT_AID_WORDING), "donate.html wording differs from server wording");
-  assert.ok(!GIFT_AID_WORDING.includes("—"));
+  // The page shows the default gift (£40 once) until the donor picks something else.
+  assert.ok(html.includes(giftAidWording(4000, "one_off")), "donate.html wording differs from server wording");
+});
+test("gift aid wording includes the amount and frequency", () => {
+  assert.ok(giftAidWording(4000, "one_off").startsWith("I want to Gift Aid my donation of £40 and any donations"));
+  assert.ok(giftAidWording(1000, "monthly").startsWith("I want to Gift Aid my donation of £10 a month and any donations"));
+  assert.ok(giftAidWording(1250, "one_off").includes("of £12.50 and"));
+  assert.ok(giftAidWording(100000, "one_off").includes("of £1,000 and"));
+  assert.ok(!giftAidWording(4000, "one_off").includes("—"));
 });
 
 // ---- signature ----
