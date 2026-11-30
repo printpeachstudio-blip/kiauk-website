@@ -192,6 +192,27 @@ test("full refund marks refunded; partial is ignored", async () => {
   await handleEvent(ev("charge.refunded", { invoice: "in_1", refunded: true }), db2, T);
   assert.equal(db2.rows[0].status, "refunded");
 });
+test("monthly refund: invoice_payment.paid stores the payment id so a later refund is found", async () => {
+  const db = memDb([row({ frequency: "monthly", status: "paid", stripe_invoice_id: "in_1" })]);
+  const paid = ev("invoice_payment.paid", { id: "inpay_1", invoice: "in_1", payment: { type: "payment_intent", payment_intent: "pi_9" }, status: "paid" });
+  assert.equal(await handleEvent(paid, db, T), "handled");
+  assert.equal(db.rows[0].stripe_payment_intent_id, "pi_9");
+  assert.equal(await handleEvent(paid, db, T), "handled"); // replay
+  // Newer API versions send no invoice on the charge, only the payment intent.
+  assert.equal(await handleEvent(ev("charge.refunded", { payment_intent: "pi_9", refunded: true }), db, T), "handled");
+  assert.equal(db.rows[0].status, "refunded");
+});
+test("invoice_payment.paid: unknown invoice retries, missing fields are ignored", async () => {
+  assert.equal(await handleEvent(ev("invoice_payment.paid", { invoice: "in_x", payment: { payment_intent: "pi_1" } }), memDb([]), T), "retry");
+  assert.equal(await handleEvent(ev("invoice_payment.paid", { invoice: "in_x", payment: { type: "charge" } }), memDb([]), T), "ignored");
+});
+test("each monthly payment keeps its own payment id", async () => {
+  const db = memDb([row({ frequency: "monthly", status: "paid", stripe_invoice_id: "in_1" }), row({ id: "d2", frequency: "monthly", status: "paid", stripe_invoice_id: "in_2" })]);
+  await handleEvent(ev("invoice_payment.paid", { invoice: "in_1", payment: { payment_intent: "pi_1" } }), db, T);
+  await handleEvent(ev("invoice_payment.paid", { invoice: "in_2", payment: { payment_intent: "pi_2" } }), db, T);
+  await handleEvent(ev("charge.refunded", { payment_intent: "pi_2", refunded: true }), db, T);
+  assert.deepEqual(db.rows.map((r) => r.status), ["paid", "refunded"]);
+});
 test("refunded rows are not flipped back to paid by a replayed checkout event", async () => {
   const db = memDb([row({ status: "refunded" })]);
   await handleEvent(ev("checkout.session.completed", { id: "cs_1", metadata: { donation_id: "d1" }, payment_status: "paid", payment_intent: "pi_1" }), db, T);

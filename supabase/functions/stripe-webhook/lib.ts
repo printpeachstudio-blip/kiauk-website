@@ -157,6 +157,18 @@ export async function handleEvent(event: StripeEvent, db: Db, now: () => string 
       return "handled";
     }
 
+    case "invoice_payment.paid": {
+      // Newer Stripe API versions no longer put the invoice on a charge, so a refund of a monthly gift
+      // cannot be traced back to its invoice. This event links the invoice to its payment, so we store it.
+      const inv = idOf(o.invoice);
+      const pi = idOf(o.payment?.payment_intent);
+      if (!inv || !pi) return "ignored";
+      const row = await db.find({ stripe_invoice_id: inv });
+      if (!row) return "retry"; // invoice.paid has not been processed yet
+      if (row.stripe_payment_intent_id !== pi) await db.update(row.id, { stripe_payment_intent_id: pi });
+      return "handled";
+    }
+
     case "charge.refunded": {
       if (o.refunded !== true) return "ignored"; // partial refund: needs a human to review it in Stripe
       const pi = idOf(o.payment_intent);
