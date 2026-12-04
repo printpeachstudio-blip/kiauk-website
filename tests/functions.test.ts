@@ -237,3 +237,19 @@ test("bag count: outside funding such as a grant is added, bad values ignored", 
   assert.deepEqual(buildCountResponse([4000, 8000], [250]), { sponsored: 253, target: 600 });
   assert.deepEqual(buildCountResponse([4000]), { sponsored: 1, target: 600 });
 });
+
+test("stripe metadata carries the donor's choices for the trustees", () => {
+  const biz = validatePayload({ ...base, donor_type: "business", business_name: "Acme Ltd", public_naming_ok: true, marketing_consent: false, gift_aid: false });
+  assert.ok(biz.ok);
+  const p = buildCheckoutParams({ payload: biz.value, donationId: "d1", donorId: "o1", siteUrl: "https://kiauk.org" });
+  assert.equal(p.get("metadata[thank_publicly]"), "yes");
+  assert.equal(p.get("metadata[updates_ok]"), "no");
+  assert.equal(p.get("metadata[business_name]"), "Acme Ltd");
+  assert.equal(p.get("payment_intent_data[metadata][thank_publicly]"), "yes");
+  const ind = validatePayload({ ...base, marketing_consent: true });
+  assert.ok(ind.ok);
+  const q = buildCheckoutParams({ payload: ind.value, donationId: "d2", donorId: "o2", siteUrl: "https://kiauk.org" });
+  assert.equal(q.get("metadata[thank_publicly]"), "no");
+  assert.equal(q.get("metadata[updates_ok]"), "yes");
+  assert.equal(q.get("metadata[business_name]"), null);
+});

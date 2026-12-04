@@ -167,7 +167,11 @@ export function buildCheckoutParams(i: SessionInput): URLSearchParams {
     donor_id: i.donorId,
     gift_aid: p.gift_aid ? "yes" : "no",
     donor_type: p.donor_type,
+    // Shown in the Stripe dashboard so trustees can see the donor's choices next to the payment.
+    thank_publicly: p.public_naming_ok ? "yes" : "no",
+    updates_ok: p.marketing_consent ? "yes" : "no",
   };
+  if (p.business_name) meta.business_name = p.business_name;
   for (const [k, v] of Object.entries(meta)) {
     params.set(`metadata[${k}]`, v);
     params.set(monthly ? `subscription_data[metadata][${k}]` : `payment_intent_data[metadata][${k}]`, v);
