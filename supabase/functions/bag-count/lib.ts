@@ -12,6 +12,15 @@ export function bagsFromPence(amounts: number[]): number {
   return bags;
 }
 
-export function buildCountResponse(amounts: number[]): { sponsored: number; target: number } {
-  return { sponsored: bagsFromPence(amounts), target: TARGET_BAGS };
+/** Whole bags funded outside the donation page, for example a grant paid straight into the charity bank account. */
+export function bagsFromAdjustments(adjustments: number[]): number {
+  let bags = 0;
+  for (const n of adjustments) {
+    if (Number.isInteger(n) && n > 0) bags += n;
+  }
+  return bags;
+}
+
+export function buildCountResponse(amounts: number[], adjustments: number[] = []): { sponsored: number; target: number } {
+  return { sponsored: bagsFromPence(amounts) + bagsFromAdjustments(adjustments), target: TARGET_BAGS };
 }

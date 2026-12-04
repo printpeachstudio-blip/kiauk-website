@@ -36,5 +36,12 @@ Deno.serve(async (req: Request) => {
     for (const r of data ?? []) amounts.push(r.amount_pence as number);
     if (!data || data.length < page) break;
   }
-  return new Response(JSON.stringify(buildCountResponse(amounts)), { status: 200, headers });
+  // Bags funded outside the donation page (for example a grant paid directly to the bank). Added by the site owner in the database.
+  const { data: adj, error: adjError } = await supabase.from("appeal_adjustments").select("bags").eq("appeal", "winter-2026");
+  if (adjError) {
+    console.error("bag-count adjustments query failed", adjError);
+    return new Response(JSON.stringify({ error: "Unavailable" }), { status: 503, headers: { ...headers, "Cache-Control": "no-store" } });
+  }
+  const adjustments = (adj ?? []).map((r) => r.bags as number);
+  return new Response(JSON.stringify(buildCountResponse(amounts, adjustments)), { status: 200, headers });
 });

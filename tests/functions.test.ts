@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { validatePayload, buildCheckoutParams, normalisePostcode, giftAidWording, corsHeaders } from "../supabase/functions/create-checkout/lib.ts";
 import { verifyStripeSignature, hmacSha256Hex, handleEvent } from "../supabase/functions/stripe-webhook/lib.ts";
 import type { Db, Donation, Find } from "../supabase/functions/stripe-webhook/lib.ts";
-import { bagsFromPence, buildCountResponse } from "../supabase/functions/bag-count/lib.ts";
+import { bagsFromAdjustments, bagsFromPence, buildCountResponse } from "../supabase/functions/bag-count/lib.ts";
 import { readFileSync } from "node:fs";
 
 const base = {
@@ -227,4 +227,13 @@ test("bag count: one bag per full £40 of each paid one-off gift", () => {
   assert.equal(bagsFromPence([4000, 8000, 5000, 3999, 100000]), 1 + 2 + 1 + 0 + 25);
   assert.equal(bagsFromPence([NaN, -5, 0]), 0);
   assert.deepEqual(buildCountResponse([4000, 40000]), { sponsored: 11, target: 600 });
+});
+
+test("bag count: outside funding such as a grant is added, bad values ignored", () => {
+  assert.equal(bagsFromAdjustments([]), 0);
+  assert.equal(bagsFromAdjustments([250, 10]), 260);
+  assert.equal(bagsFromAdjustments([0, -5, 2.5, NaN]), 0);
+  assert.deepEqual(buildCountResponse([], [250]), { sponsored: 250, target: 600 });
+  assert.deepEqual(buildCountResponse([4000, 8000], [250]), { sponsored: 253, target: 600 });
+  assert.deepEqual(buildCountResponse([4000]), { sponsored: 1, target: 600 });
 });
