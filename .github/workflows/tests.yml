@@ -1,0 +1,20 @@
+name: Tests
+
+# Runs on every proposed change, in under a minute: the donation rules, and that no page or link is broken.
+# No secrets, and nothing reaches Stripe or the database.
+on:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: node --test tests/*.test.ts
